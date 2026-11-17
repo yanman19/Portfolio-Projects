@@ -1,0 +1,13 @@
+Here's the simple version. FERC's June order was the same for all of them: your rules weren't built for giant new users — mostly data centers — so rewrite them. Everyone chose to rewrite. What each one proposed:
+
+**PJM — speed, and staying connected.** One combined 12-month study for new power plants and big loads together, half the current two years, so data centers don't wait years just to get studied. And after 3.9 GW of data centers flipped to backup power during a routine disturbance on July 22, a new rule: data centers 50 MW and up have to ride through brief voltage and frequency dips instead of disconnecting. The transmission owners also filed who-pays-what for the upgrades, with states getting a clear view of the costs data centers cause so they can bill them for it.
+
+**CAISO — plug in early.** A flexible interim connection that lets big loads get service while the transmission upgrades are still being built, instead of waiting years for the wires. Most of it would take effect Feb 16, 2027; the permanent version comes later.
+
+**ISO-NE — a menu.** Big loads pick firm, interim, or non-firm service, with fast 90-day studies, and a rule letting the grid curtail them when re-dispatch costs get expensive (triggered at $250/MWh). Applications open June 1, 2027.
+
+**NYISO — new integration rules.** Large-load integration rules with firm and non-firm service options, plus a filing sorting out who pays for the LS Power NY upgrades. Detail here is thinner than PJM's — it's mostly about the process and cost recovery.
+
+**MISO — flexible loads.** A new "grid-responsive" service for big loads that can adjust up or down when the grid needs it, plus new rules for reviewing loads and splitting upgrade costs.
+
+SPP hasn't filed yet — due Friday. And none of this is decided; FERC still has to rule, with comments landing around Dec 16.
