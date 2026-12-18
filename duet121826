@@ -1,0 +1,90 @@
+DA PEAK FAIR-VALUE MODEL: PJM WEST HUB (PMI), NYISO ZONE G (NGY), ISO-NE MASS HUB (NEP)
+Version: v3.2 production as of Dec 18, 2026. Public data only. Peak = HE08-23 EPT, simple average of 16 hours. All hours are hour ending.
+
+CORE PRICE IDENTITY (all three ISOs)
+
+Hub DA LMP = system energy + congestion + losses (+ scarcity when reserves are short)
+
+Energy: offer of the marginal unit when units, in merit order, meet net thermal demand.
+Unit offer = (1 + markup) × (heat rate × (fuel + RGGI carbon) + VOM)
+Markup: PJM 10%, NYISO 5%, ISO-NE 5%
+Heat rate: each unit's EIA-923 median 2021-25. Where EIA has none, a tech/vintage default (CC 6.6 post-2015 up to 8.2 pre-1995; GT 10.5-12.0; steam 10.3-11.0).
+RGGI: $38/short ton × 0.0585 t/MMBtu for gas (0.1025 coal, 0.0805 oil) = about $2.22/MMBtu on gas, in NJ, MD, DE, VA (since Jul 1 2026), NY and New England
+VOM: CC 2.5, GT 5.0, IC 6.0, gas steam 4.0, coal steam 4.5, oil steam 5.0. Coal fuel = plant's EIA-923 delivered cost. Oil = $16/MMBtu.
+Fleet: every existing thermal generator in EIA-860 (via PUDL) for the BA, at winter MW. Ghost generator IDs were removed (T29).
+Commitment (once per day): slow units (CC, steam, coal) ranked by offer plus start cost (CC +3, steam +5) and committed until they cover the day's highest net need. Committed units run at minimum (CC 50%, steam 35%, coal at EIA min load).
+Hourly clear: committed headroom plus fast-start GT/IC (offer + $6 start adder) sorted by offer. The unit where cumulative MW meets the hour's net need sets energy. If need + reserve requirement exceeds available MW, the hour gets the reserve penalty (scarcity). In forecasts DA reserve pricing is set to 0.
+Net thermal need = demand − wind − solar − nuclear − hydro − other must-run ± interchange.
+Outages: availability = 1 − posted outages / thermal MW, applied as a uniform derate (not unit by unit).
+PJM WEST HUB (PMI)
+
+Inputs:
+
+Demand: PJM Data Miner 7-day load forecast (RTO combined) × 0.9663 DA bid ratio (DA has cleared about 3% under the forecast)
+Wind and solar: PJM hourly forecasts (solar = front-of-meter)
+Outages: PJM generation outage forecast by region (west/east)
+Fixed: nuclear ~30.6 GW, hydro 2.5 GW, other must-run 1.2 GW, exports + losses 6.5 GW
+Gas zones: east (NJ, MD, DE, east PA) = Tetco M3 + 2.50 weekday / + 1.75 weekend (about 0.17 transport/fuel, rest a calibrated winter premium). West PA, OH, WV = M3 − 0.25. IL, IN, MI = Chicago. VA, NC = Henry + 2.50. Prices from the EIA daily price page (ICE); weekend packages print Monday, so they're assumed until then.
+Coal at EIA-923 delivered cost + VOM 6.5. Coal units that ran 30%+ of 2025 hours are forced on at min load.
+70% of east/south gas CTs offer on oil in winter; CTs derated 15%. East commits for its 3rd-highest hourly need.
+
+Energy, two-area stack:
+
+West = IL, IN, MI, OH, KY, TN, WV and PA west of 77.6°W. East = everything else.
+Each area has its own stack, with west-to-east transfer capped at 14 GW. When the cap binds, the areas clear separately (lamW, lamE).
+West Hub = lamW + 0.7 × (lamE − lamW). The 70% and 14 GW are fitted, not physical.
+Energy = 16-hour model average minus the rough congestion already embedded in that blend.
+
+Congestion (T51 line-level, production):
+
+Take the prior day's DA binding constraints and shadow prices for HE17-24 from PJM's DA marginal value file.
+Congestion = Σ shadow price × West Hub shift factor (SFs fitted Nov 14-Dec 14).
+Fallback/challenger: two-area congestion 0.478 × (lamE − lamW).
+Weak spot: carries D-1 limits forward, so it misses limits that switch on (Dixonville Dec 16) and over-holds ones that fade (Dec 17). Keystone and Big Pine have no SF yet (T55 test, default off).
+
+Losses: prior day's West Hub loss / energy ratio (about 4.0-4.6%) × modeled energy.
+Scoring: West Hub DA hourly LMP, energy, congestion and loss from PJM Data Miner.
+
+NYISO ZONE G HUDSON VALLEY (NGY)
+
+Inputs:
+
+Demand: NYISO NYCA DA load forecast (isolf), HE08-23
+Fixed: nuclear 3,350, hydro 3,600, local must-run 1,200, other must-run 300, imports 4 GW, wind 1 GW, solar 600 MW peak on a fixed shape; availability 0.75
+No coal in the NY fleet.
+Gas: downstate units (NYC, LI, Westchester, Rockland, Orange, Dutchess, Ulster, Putnam, Sullivan, Greene, Columbia) on Transco Z6 NY + 2.00 weekday / + 1.25 weekend. Upstate on Tetco M3 + 0.50.
+
+Energy: one-area stack and clear as above, plus a sloped min-gen floor (T50, slope 1.49) for low-load midday hours where the flat floor ran too high.
+Congestion: 0 (Zone G showed 0 in 128 of 128 history hours).
+Losses: prior day's Zone G loss / LBMP ratio × energy. Runs low; under-modeled by about 1 most days.
+Scoring: NYISO DA LBMP, Zone G hourly, with the loss component.
+
+ISO-NE MASS HUB (NEP)
+
+Inputs:
+
+Demand: no ISO-NE forecast is pulled yet; proxied as NYCA forecast × 0.873.
+Imports and outages: carried from the last known values (about 3.8 GW imports, about 3.1 GW outages). Imports are scaled slightly with load: imports × (0.92 + 0.08 × load / peak load).
+Fixed: nuclear 3,350 (Millstone + Seabrook), hydro 1,200, other must-run 800, wind 1,000, solar 500 MW peak
+Gas: one zone, Algonquin + 1.00 weekday / + 0.25 weekend. Dual-fuel units priced on gas.
+
+Energy: one-area stack and clear. The marginal tier is almost always a 7.0-7.4 heat-rate CC (RISEC, Westbrook, Kleen, Newington, Fore River), so the price is nearly flat across the day and each $0.10 of gas moves it about 0.76.
+Congestion: 0 (the hub is designed uncongested; confirmed about 0 on Dec 14 hourly data).
+Losses: flat 0.35 (Dec 14 realized 0.30-0.44).
+Scoring: EIA daily Mass Hub DA on-peak. ISO-NE hourly DA LMP components are now reachable via Chrome downloads; Dec 14's hourly average ties to EIA exactly.
+Open finding: the weekday adder is the main error. A fixed +0.75 is best over 9 realized days (MAE 2.14 vs 2.33 at +1.00), but the day-best adder ranges 0.15-1.10, falls as Algonquin rises (corr −0.52) and rises with outages (corr +0.44).
+
+DAILY PROCEDURE
+About 04Z (11 PM ET): build inputs for the next delivery day (PJM 7-day load, wind, solar, outages; NYISO isolf; latest EIA gas row, weekend packages ASSUMED until the Monday print; prior day's PJM DA constraints for T51). Run run_v3.py, which rebuilds history and produces PJM, NY and NE calls, then the write-up. Log every call in power-model/predictions.csv with inputs, components and marginal units.
+About 11Z (6 AM ET): refresh with the newest PJM load, wind and solar forecasts and the EIA gas print if posted. The refreshed row supersedes the 04Z row and becomes the locked call.
+After DA posts (PJM ~1:30 PM ET): score each call by component (energy, congestion, loss), write the miss explanation into predictions.csv, and log tests and model decisions in v2/TEST_LOG.md (tests T10-T57 so far).
+Model changes are made only after a test on history beats production (walk-forward / leave-one-day-out). Challengers are logged alongside but never replace the call until they win.
+KNOWN GAPS, BY SIZE THIS WEEK
+PJM congestion: two-sided D-1 carry error, MAE 19.5
+PJM energy: cold-ramp scarcity at HE08 and HE17-23 not reached (no DA reserve pricing, oil/GT tier short), plus assumed gas lag; bias −9.8
+NE gas adder plug and load/imports proxies; MAE ~3.4
+NY losses and evening ramp; small but persistent
+
+
+"""
+Fitted, not physical: PJM 0.966 bid ratio, 14 GW transfer, 70% blend, east gas winter premium, NE/NY gas adders, uniform outage derate, EIA average (not incremental) heat rates
